@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step Back — Student Learning Notebook</title>
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #FAFAF8;
+  --bg-surface: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #6B6B6B;
+  --accent: #5B7B6F;
+  --accent-hover: #4A6A5E;
+  --accent-light: #e8f0ec;
+  --border: #E0DED8;
+  --border-light: #EEECE6;
+  --green: #5B8C5A;
+  --green-bg: #edf5ed;
+  --yellow: #C4982B;
+  --yellow-bg: #fdf6e8;
+  --gray: #9E9E9E;
+  --gray-bg: #f2f2f0;
+  --danger: #C0503A;
+  --danger-bg: #fdf0ed;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.08);
+  --transition: 0.2s ease;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+
+/* ── Project Tab Bar ── */
+.tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-bar::-webkit-scrollbar { height: 0; }
+
+.tab {
+  flex-shrink: 0;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition), border-color var(--transition);
+  color: var(--text-muted);
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.tab:hover { border-color: var(--accent); color: var(--text); }
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.tab-new {
+  border-style: dashed;
+  color: var(--accent);
+  font-weight: 500;
+}
+.tab-new:hover { background: var(--accent-light); }
+
+/* ── Mini Launchpad Bar ── */
+.launchpad-mini {
+  position: sticky;
+  top: 41px; /* below tab-bar */
+  z-index: 99;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.375rem 1rem;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  box-shadow: var(--shadow);
+}
+.launchpad-mini.visible { display: flex; }
+.launchpad-mini-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.launchpad-mini-status { flex-shrink: 0; }
+.launchpad-mini-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.launchpad-mini-link:hover { text-decoration: underline; }
+
+/* ── Branding ── */
+.brand {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0.75rem 0 0.25rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── Sections ── */
+.section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  margin-top: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.section-header {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 0.75rem 1rem 0;
+}
+
+/* ── Details / Collapsible ── */
+details { border-radius: var(--radius); }
+details summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "\25B8";
+  display: inline-block;
+  transition: transform var(--transition);
+  font-size: 0.625rem;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+
+/* ── Launchpad ── */
+.launchpad { padding: 1rem; }
+.launchpad-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+.launchpad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+.launchpad-item {
+  background: var(--bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+.launchpad-item-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.125rem;
+}
+.launchpad-item-value {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.launchpad-welcome {
+  text-align: center;
+  padding: 1rem 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* ── My Links ── */
+.links-content { padding: 0 1rem 1rem; }
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+.link-row .field-input {
+  flex: 1;
+  min-width: 0;
+}
+.link-label-input { flex: 0 0 40%; }
+.link-url-input { flex: 1; }
+.link-row .btn-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+.link-row .btn-icon:hover { border-color: var(--accent); color: var(--text); }
+.link-row .btn-icon.btn-icon-danger:hover { border-color: var(--danger); color: var(--danger); }
+.link-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: all var(--transition);
+}
+.link-open:hover { background: var(--accent); color: white; }
+.link-open-disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ── Project Header ── */
+.project-header { padding: 1rem; }
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+}
+.status-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: border-color var(--transition);
+}
+.status-btn:hover { border-color: var(--accent); }
+
+/* ── Form Controls (replaces contenteditable) ── */
+.field-input,
+.field-textarea {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.6;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  transition: border-color var(--transition), background var(--transition);
+  outline: none;
+}
+.field-input:hover,
+.field-textarea:hover {
+  background: var(--accent-light);
+}
+.field-input:focus,
+.field-textarea:focus {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.field-input::placeholder,
+.field-textarea::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: 2.4em;
+  field-sizing: content;
+}
+
+.field-input-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.field-input-desc {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+/* ── Spec Fields ── */
+.spec-content { padding: 0 1rem 1rem; }
+.spec-field { margin-bottom: 1rem; }
+.spec-field:last-child { margin-bottom: 0; }
+.spec-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.spec-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+  flex-wrap: wrap;
+}
+
+/* ── Spec History ── */
+.spec-history { padding: 0 1rem 1rem; }
+.spec-history-entry {
+  border-left: 2px solid var(--border);
+  padding: 0.5rem 0 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.spec-history-entry .timestamp {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  line-height: 1.4;
+  min-height: 44px;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-light); }
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-accent {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  min-height: 36px;
+}
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+
+/* ── Iteration Log ── */
+.iteration-list { padding: 0 1rem 1rem; }
+.iteration-entry {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+.iter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.75rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-light);
+  gap: 0.5rem;
+}
+.iter-version {
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.iter-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+.iter-fields { padding: 0.75rem; }
+.iter-field { margin-bottom: 0.75rem; }
+.iter-field:last-child { margin-bottom: 0; }
+.iter-field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.125rem;
+}
+
+/* ── Concepts ── */
+.concepts-content { padding: 0 1rem 1rem; }
+.concept-filters {
+  display: flex;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--transition);
+  min-height: 36px;
+}
+.filter-btn:hover { border-color: var(--accent); }
+.filter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.concept-item {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.concept-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+.concept-top .field-input { flex: 1; font-weight: 600; font-size: 0.9375rem; }
+.concept-status-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: all var(--transition);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.concept-status-btn:hover { border-color: var(--accent); }
+.concept-status-btn[data-status="confident"] { background: var(--green-bg); border-color: var(--green); }
+.concept-status-btn[data-status="partial"] { background: var(--yellow-bg); border-color: var(--yellow); }
+.concept-status-btn[data-status="seen"] { background: var(--gray-bg); border-color: var(--gray); }
+
+.concept-detail {
+  font-size: 0.8125rem;
+  margin-top: 0.375rem;
+}
+.concept-detail-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Step Back ── */
+.stepback-content { padding: 0 1rem 1rem; }
+.stepback-entry {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+.stepback-date {
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-light);
+}
+.stepback-fields { padding: 0.75rem; }
+.stepback-field { margin-bottom: 0.75rem; }
+.stepback-field:last-child { margin-bottom: 0; }
+.stepback-q {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.125rem;
+}
+
+/* ── Step Back Prompt ── */
+.stepback-prompt {
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin: 0 1rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.stepback-prompt-text { color: var(--accent); font-weight: 500; }
+
+/* ── Export ── */
+.export-content { padding: 0 1rem 1rem; }
+.export-group {
+  margin-bottom: 1rem;
+}
+.export-group-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+.export-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--accent);
+  color: white;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 200;
+  max-width: 90vw;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.toast .undo-btn {
+  background: rgba(255,255,255,0.25);
+  border: none;
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.toast .undo-btn:hover { background: rgba(255,255,255,0.4); }
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-state h2 {
+  font-size: 1.25rem;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.empty-state p {
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* ── Storage Warning ── */
+.storage-warning {
+  background: var(--yellow-bg);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.8125rem;
+  color: var(--text);
+  display: none;
+}
+
+/* ── Delete Project ── */
+.delete-project-area {
+  padding: 0 1rem 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Print ── */
+@media print {
+  .tab-bar, .toast, .btn, .stepback-prompt, .export-content,
+  .filter-btn, .concept-status-btn, .status-btn,
+  .spec-actions, .storage-warning, .launchpad-mini,
+  .delete-project-area, .link-row .btn-icon,
+  .link-open { display: none !important; }
+
+  body { background: white; font-size: 11pt; }
+  .container { max-width: 100%; padding: 0; }
+  .section { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  details { open: true; }
+  details[open] > summary { display: none; }
+  details > *:not(summary) { display: block !important; }
+
+  .project-header .field-input-name { font-size: 18pt; }
+  .field-input, .field-textarea {
+    border: none !important;
+    padding: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .field-input:empty::after,
+  .field-textarea:empty::after { content: "(empty)"; font-style: italic; color: #999; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .container { padding: 0 0.5rem 3rem; }
+  .tab-bar { padding: 0.5rem; }
+  .field-input-name { font-size: 1.25rem; }
+  .project-meta { gap: 0.5rem; }
+  .export-btns { flex-direction: column; }
+  .export-btns .btn { width: 100%; justify-content: center; }
+  .launchpad-grid { grid-template-columns: 1fr; }
+  .link-row { flex-wrap: wrap; }
+  .link-label-input { flex: 1 1 100%; }
+  .link-url-input { flex: 1 1 60%; }
+}
+</style>
+</head>
+<body>
+
+<div class="tab-bar" role="tablist" aria-label="Projects"></div>
+<div class="launchpad-mini" id="launchpadMini" aria-hidden="true">
+  <span class="launchpad-mini-name" id="miniName"></span>
+  <span class="launchpad-mini-status" id="miniStatus"></span>
+  <a href="#launchpad" class="launchpad-mini-link" data-action="scroll-top">&uarr; Pick up where I left off</a>
+</div>
+
+<div class="container">
+  <div class="brand">Step Back &mdash; Learning Notebook</div>
+  <div id="app"></div>
+  <div class="storage-warning" id="storageWarning">
+    Your saved data is getting large. Consider exporting a backup.
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ── Constants ── */
+const STORAGE_KEY = 'stepback_notebook_v1';
+const SCHEMA_VERSION = 1;
+const MAX_SPEC_HISTORY = 10;
+const UNDO_TIMEOUT = 5000;
+const STORAGE_WARN_BYTES = 4 * 1024 * 1024;
+const MAX_LINKS = 8;
+
+const STATUS_CYCLE = ['green', 'yellow', 'red'];
+const STATUS_LABELS = { green: '\uD83D\uDFE2 Going well', yellow: '\uD83D\uDFE1 Working on it', red: '\uD83D\uDD34 Stuck' };
+const STATUS_EMOJI = { green: '\uD83D\uDFE2', yellow: '\uD83D\uDFE1', red: '\uD83D\uDD34' };
+const CONCEPT_STATUS_CYCLE = ['seen', 'partial', 'confident'];
+const CONCEPT_STATUS_LABELS = { confident: '\u2705 I get this', partial: '\uD83D\uDFE1 Kinda get it', seen: '\u2B1C Seen it' };
+
+const DEFAULT_LINKS = [
+  { id: null, label: 'My app file', url: '' },
+  { id: null, label: 'AI Chat', url: '' },
+  { id: null, label: 'Code Editor', url: '' },
+  { id: null, label: 'My Folder', url: '' }
+];
+
+const SPEC_FIELDS = [
+  { key: 'whatItDoes', label: 'What does it do?', placeholder: 'Describe your app in plain language...' },
+  { key: 'whoItsFor', label: 'Who is it for?', placeholder: 'Who will use this? Classmates, family, community...' },
+  { key: 'mainScreens', label: 'Main screens or parts', placeholder: 'List the key views or sections...' },
+  { key: 'dataItTracks', label: 'What data does it track?', placeholder: 'What info does your app need to remember...' },
+  { key: 'hardestPart', label: "What's the hardest part?", placeholder: 'What do you think will be tricky...' }
+];
+
+const ITER_FIELDS = [
+  { key: 'whatChanged', label: 'What I changed', placeholder: "What's different now...", required: true },
+  { key: 'why', label: 'Why', placeholder: 'What motivated this change...' },
+  { key: 'whatLearned', label: 'What I learned', placeholder: 'Any new concept or skill...' },
+  { key: 'whatSurprised', label: 'What surprised me', placeholder: 'Where did your expectations not match reality...' }
+];
+
+const STEPBACK_FIELDS = [
+  { key: 'becomingWhatIImagined', label: 'Is this becoming what I imagined?', placeholder: 'How does reality compare to your original vision...' },
+  { key: 'oneThingBetter', label: "What's the ONE thing that would make this better?", placeholder: 'Just one thing \u2014 forces you to prioritize...' },
+  { key: 'avoidingThinkingAbout', label: 'What am I avoiding thinking about?', placeholder: 'The hard problem you keep putting off...' }
+];
+
+/* ── Helpers ── */
+const $ = id => document.getElementById(id);
+const escHtml = s => {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+};
+const escAttr = s => {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+};
+const genId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => new Date().toISOString();
+const fmtDate = iso => {
+  try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  catch { return iso; }
+};
+const fmtDateTime = iso => {
+  try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  catch { return iso; }
+};
+const relativeTime = iso => {
+  try {
+    const diff = Date.now() - new Date(iso).getTime();
+    const days = Math.floor(diff / 86400000);
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days} days ago`;
+    if (days < 30) return `${Math.floor(days / 7)} week${Math.floor(days / 7) > 1 ? 's' : ''} ago`;
+    return fmtDate(iso);
+  } catch { return fmtDate(iso); }
+};
+
+/* ── Store ── */
+const Store = {
+  data: null,
+
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        this.data = JSON.parse(raw);
+        this.migrate();
+      }
+    } catch { /* corrupted data */ }
+    if (!this.data) {
+      this.data = { schemaVersion: SCHEMA_VERSION, projects: [], activeProjectId: null };
+    }
+  },
+
+  save() {
+    try {
+      const json = JSON.stringify(this.data);
+      localStorage.setItem(STORAGE_KEY, json);
+      if (json.length > STORAGE_WARN_BYTES) {
+        $('storageWarning').style.display = 'block';
+      }
+    } catch { /* storage full */ }
+  },
+
+  migrate() {
+    if (!this.data.schemaVersion || this.data.schemaVersion < SCHEMA_VERSION) {
+      this.data.schemaVersion = SCHEMA_VERSION;
+    }
+    (this.data.projects || []).forEach(p => {
+      if (!p.spec) p.spec = { current: {}, history: [] };
+      if (!p.spec.current) p.spec.current = {};
+      if (!p.spec.history) p.spec.history = [];
+      if (!p.iterations) p.iterations = [];
+      if (!p.concepts) p.concepts = [];
+      if (!p.stepBacks) p.stepBacks = [];
+      if (!p.links) p.links = [];
+      if (!p.status) p.status = 'green';
+    });
+  },
+
+  createProject(name) {
+    const project = {
+      id: genId(),
+      name: name || 'Untitled Project',
+      description: '',
+      createdAt: now(),
+      status: 'green',
+      links: DEFAULT_LINKS.map(l => ({ ...l, id: genId() })),
+      spec: { current: {}, history: [] },
+      iterations: [],
+      concepts: [],
+      stepBacks: []
+    };
+    this.data.projects.push(project);
+    this.data.activeProjectId = project.id;
+    this.save();
+    return project;
+  },
+
+  active() {
+    return this.data.projects.find(p => p.id === this.data.activeProjectId) || null;
+  },
+
+  switchTo(id) {
+    this.data.activeProjectId = id;
+    this.save();
+  }
+};
+
+/* ── Undo System ── */
+let undoTimer = null;
+let undoAction = null;
+
+function pushUndo(label, reverterFn) {
+  clearUndo();
+  undoAction = { label, reverterFn };
+  showToast(label, true);
+  undoTimer = setTimeout(() => { undoAction = null; hideToast(); }, UNDO_TIMEOUT);
+}
+
+function doUndo() {
+  if (undoAction) {
+    undoAction.reverterFn();
+    clearUndo();
+    Store.save();
+    render();
+    toast('Restored!');
+  }
+}
+
+function clearUndo() {
+  if (undoTimer) clearTimeout(undoTimer);
+  undoTimer = null;
+  undoAction = null;
+}
+
+/* ── Toast ── */
+let toastTimer = null;
+
+function toast(msg) {
+  showToast(msg, false);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 2000);
+}
+
+function showToast(msg, withUndo) {
+  const el = $('toast');
+  if (withUndo) {
+    el.innerHTML = escHtml(msg) + ' <button class="undo-btn" data-action="undo">Undo</button>';
+  } else {
+    el.textContent = msg;
+  }
+  el.classList.add('show');
+}
+
+function hideToast() {
+  $('toast').classList.remove('show');
+}
+
+/* ── UI State ── */
+let conceptFilter = 'all';
+let showStepBackPrompt = false;
+
+/* ── IntersectionObserver for Launchpad ── */
+let launchpadObserver = null;
+
+function setupLaunchpadObserver() {
+  if (launchpadObserver) launchpadObserver.disconnect();
+  const launchpadEl = document.getElementById('launchpad');
+  if (!launchpadEl) {
+    $('launchpadMini').classList.remove('visible');
+    $('launchpadMini').setAttribute('aria-hidden', 'true');
+    return;
+  }
+
+  launchpadObserver = new IntersectionObserver(entries => {
+    const entry = entries[0];
+    const mini = $('launchpadMini');
+    if (entry.isIntersecting) {
+      mini.classList.remove('visible');
+      mini.setAttribute('aria-hidden', 'true');
+    } else {
+      const p = Store.active();
+      if (p) {
+        $('miniName').textContent = p.name;
+        $('miniStatus').textContent = STATUS_EMOJI[p.status] || '';
+        mini.classList.add('visible');
+        mini.setAttribute('aria-hidden', 'false');
+      }
+    }
+  }, { threshold: 0 });
+
+  launchpadObserver.observe(launchpadEl);
+}
+
+/* ── Render ── */
+function render() {
+  renderTabs();
+  const project = Store.active();
+  const app = $('app');
+
+  if (!project) {
+    app.innerHTML = `
+      <div class="empty-state">
+        <h2>Welcome to Step Back</h2>
+        <p>A thinking tool for your coding projects.<br>Capture what you're building, what you're learning, and what surprises you.</p>
+        <button class="btn btn-accent" data-action="new-project">Start your first project</button>
+      </div>`;
+    $('launchpadMini').classList.remove('visible');
+    $('launchpadMini').setAttribute('aria-hidden', 'true');
+    return;
+  }
+
+  app.innerHTML =
+    renderLaunchpad(project) +
+    renderLinks(project) +
+    renderProjectHeader(project) +
+    renderSpec(project) +
+    (showStepBackPrompt ? renderStepBackPromptBanner() : '') +
+    renderIterations(project) +
+    renderConcepts(project) +
+    renderStepBacks(project) +
+    renderExport() +
+    renderDeleteProject();
+
+  setupLaunchpadObserver();
+}
+
+function renderTabs() {
+  const bar = document.querySelector('.tab-bar');
+  const projects = Store.data.projects;
+  const activeId = Store.data.activeProjectId;
+  bar.innerHTML = projects.map(p =>
+    `<button class="tab" role="tab" aria-selected="${p.id === activeId}" data-action="switch-project" data-id="${p.id}">${escHtml(p.name)}</button>`
+  ).join('') +
+    '<button class="tab tab-new" data-action="new-project">+ New</button>';
+}
+
+/* ── Launchpad ── */
+function renderLaunchpad(p) {
+  const latestIter = p.iterations.length > 0 ? p.iterations[p.iterations.length - 1] : null;
+  const latestStepBack = p.stepBacks.length > 0 ? p.stepBacks[p.stepBacks.length - 1] : null;
+  const hasContent = latestIter || latestStepBack;
+
+  if (!hasContent) {
+    return `<div class="section" id="launchpad">
+      <div class="launchpad">
+        <div class="launchpad-title">Pick Up Where I Left Off</div>
+        <div class="launchpad-welcome">Ready to start! Begin by writing your spec below.</div>
+      </div>
+    </div>`;
+  }
+
+  const lastSessionDate = latestIter ? relativeTime(latestIter.date) : '';
+  const workingOn = latestIter && latestIter.whatChanged ? latestIter.whatChanged : '';
+  const nextStep = latestStepBack && latestStepBack.oneThingBetter ? latestStepBack.oneThingBetter : '';
+  const statusLabel = STATUS_LABELS[p.status];
+
+  let items = '';
+
+  if (lastSessionDate) {
+    items += `<div class="launchpad-item">
+      <div class="launchpad-item-label">Last session</div>
+      <div class="launchpad-item-value">${escHtml(lastSessionDate)}</div>
+    </div>`;
+  }
+
+  items += `<div class="launchpad-item">
+    <div class="launchpad-item-label">Status</div>
+    <div class="launchpad-item-value">${escHtml(statusLabel)}</div>
+  </div>`;
+
+  if (workingOn) {
+    items += `<div class="launchpad-item" style="grid-column: 1 / -1;">
+      <div class="launchpad-item-label">I was working on</div>
+      <div class="launchpad-item-value">${escHtml(workingOn)}</div>
+    </div>`;
+  }
+
+  if (nextStep) {
+    items += `<div class="launchpad-item" style="grid-column: 1 / -1;">
+      <div class="launchpad-item-label">My next step</div>
+      <div class="launchpad-item-value">${escHtml(nextStep)}</div>
+    </div>`;
+  }
+
+  return `<div class="section" id="launchpad">
+    <div class="launchpad">
+      <div class="launchpad-title">Pick Up Where I Left Off</div>
+      <div class="launchpad-grid">${items}</div>
+    </div>
+  </div>`;
+}
+
+/* ── My Links ── */
+function renderLinks(p) {
+  const rows = p.links.map((link, idx) => {
+    const hasUrl = link.url && link.url.trim();
+    const openClass = hasUrl ? 'link-open' : 'link-open link-open-disabled';
+    const openHref = hasUrl ? ` href="${escAttr(link.url)}" target="_blank" rel="noopener"` : '';
+    return `<div class="link-row" data-link-idx="${idx}">
+      <input class="field-input link-label-input" type="text" value="${escAttr(link.label)}" placeholder="Label..." data-field="link.label" data-link-id="${link.id}" aria-label="Link label">
+      <input class="field-input link-url-input" type="url" value="${escAttr(link.url)}" placeholder="https://..." data-field="link.url" data-link-id="${link.id}" aria-label="Link URL">
+      <a class="${openClass}"${openHref} aria-label="Open ${escAttr(link.label)}">&nearr;</a>
+      ${idx > 0 ? `<button class="btn-icon" data-action="move-link-up" data-link-id="${link.id}" aria-label="Move up">&uarr;</button>` : '<span style="width:36px;"></span>'}
+      ${idx < p.links.length - 1 ? `<button class="btn-icon" data-action="move-link-down" data-link-id="${link.id}" aria-label="Move down">&darr;</button>` : '<span style="width:36px;"></span>'}
+      <button class="btn-icon btn-icon-danger" data-action="delete-link" data-link-id="${link.id}" aria-label="Remove link">&times;</button>
+    </div>`;
+  }).join('');
+
+  const addBtn = p.links.length < MAX_LINKS
+    ? `<button class="btn btn-sm" data-action="add-link" style="margin-top:0.5rem;">+ Add link</button>`
+    : '';
+
+  return `<div class="section">
+    <details open>
+      <summary>My Links</summary>
+      <div class="links-content">
+        ${rows}
+        ${addBtn}
+      </div>
+    </details>
+  </div>`;
+}
+
+/* ── Project Header ── */
+function renderProjectHeader(p) {
+  return `<div class="section">
+    <div class="project-header">
+      <input class="field-input field-input-name" type="text" value="${escAttr(p.name)}" placeholder="Project name..." data-field="name" data-project="${p.id}" aria-label="Project name" required>
+      <input class="field-input field-input-desc" type="text" value="${escAttr(p.description)}" placeholder="One-line description of your project..." data-field="description" data-project="${p.id}" aria-label="Project description">
+      <div class="project-meta">
+        <button class="status-btn" data-action="toggle-status" aria-label="Project status: ${STATUS_LABELS[p.status]}">${STATUS_LABELS[p.status]}</button>
+        <span>Started ${fmtDate(p.createdAt)}</span>
+        <span>${p.iterations.length} iteration${p.iterations.length !== 1 ? 's' : ''}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Spec ── */
+function renderSpec(p) {
+  const fields = SPEC_FIELDS.map(f =>
+    `<div class="spec-field">
+      <label class="spec-label" for="spec-${f.key}">${f.label}</label>
+      <textarea class="field-textarea" id="spec-${f.key}" data-field="spec.${f.key}" data-project="${p.id}" placeholder="${escAttr(f.placeholder)}">${escHtml(p.spec.current[f.key] || '')}</textarea>
+    </div>`
+  ).join('');
+
+  const historyHtml = p.spec.history.length > 0
+    ? `<details>
+        <summary>Spec history (${p.spec.history.length})</summary>
+        <div class="spec-history">
+          ${p.spec.history.slice().reverse().map(h => `
+            <div class="spec-history-entry">
+              <span class="timestamp">${fmtDateTime(h.timestamp)}</span>
+              ${SPEC_FIELDS.map(f => h.snapshot[f.key] ? `<div><strong>${f.label}</strong> ${escHtml(h.snapshot[f.key])}</div>` : '').join('')}
+            </div>
+          `).join('')}
+        </div>
+      </details>`
+    : '';
+
+  return `<div class="section">
+    <details open>
+      <summary>The Spec &mdash; your living plan</summary>
+      <div class="spec-content">${fields}</div>
+      <div class="spec-actions">
+        <button class="btn btn-sm" data-action="save-spec-version">Save spec version</button>
+      </div>
+      ${historyHtml}
+    </details>
+  </div>`;
+}
+
+function renderStepBackPromptBanner() {
+  return `<div class="stepback-prompt">
+    <span class="stepback-prompt-text">Time to step back? Reflect before your next iteration.</span>
+    <button class="btn btn-sm btn-accent" data-action="add-stepback">Step Back</button>
+    <button class="btn btn-sm" data-action="dismiss-stepback-prompt">Later</button>
+  </div>`;
+}
+
+/* ── Iterations ── */
+function renderIterations(p) {
+  const entries = p.iterations.slice().reverse().map((iter, idx) => {
+    const isOld = idx > 1;
+    const fields = ITER_FIELDS.map(f =>
+      `<div class="iter-field">
+        <label class="iter-field-label" for="iter-${iter.id}-${f.key}">${f.label}${f.required ? '' : ' (optional)'}</label>
+        <textarea class="field-textarea" id="iter-${iter.id}-${f.key}" data-field="iteration.${f.key}" data-iter-id="${iter.id}" data-project="${p.id}" placeholder="${escAttr(f.placeholder)}">${escHtml(iter[f.key] || '')}</textarea>
+      </div>`
+    ).join('');
+
+    const inner = `<div class="iter-header">
+        <span class="iter-version">v${iter.version}</span>
+        <span class="iter-date">${fmtDate(iter.date)}</span>
+        <button class="btn btn-sm btn-danger" data-action="delete-iteration" data-iter-id="${iter.id}" aria-label="Delete iteration v${iter.version}">Delete</button>
+      </div>
+      <div class="iter-fields">${fields}</div>`;
+
+    if (isOld) {
+      return `<details class="iteration-entry"><summary style="padding:0;display:block;">
+        <div class="iter-header">
+          <span class="iter-version">v${iter.version}</span>
+          <span class="iter-date">${fmtDate(iter.date)}</span>
+          <span style="font-size:0.75rem;color:var(--text-muted);">click to expand</span>
+        </div>
+      </summary>
+      <div class="iter-fields">${fields}</div>
+      <div style="padding:0 0.75rem 0.5rem;">
+        <button class="btn btn-sm btn-danger" data-action="delete-iteration" data-iter-id="${iter.id}" aria-label="Delete iteration v${iter.version}">Delete</button>
+      </div>
+    </details>`;
+    }
+
+    return `<div class="iteration-entry">${inner}</div>`;
+  }).join('');
+
+  return `<div class="section">
+    <details open>
+      <summary>Iteration Log (${p.iterations.length})</summary>
+      <div style="padding:0 1rem 0.5rem;">
+        <button class="btn btn-accent" data-action="add-iteration">+ Add iteration</button>
+      </div>
+      <div class="iteration-list">${entries}</div>
+    </details>
+  </div>`;
+}
+
+/* ── Concepts ── */
+function renderConcepts(p) {
+  const filtered = conceptFilter === 'all'
+    ? p.concepts
+    : p.concepts.filter(c => c.status === conceptFilter);
+
+  const items = filtered.map(c =>
+    `<div class="concept-item" data-concept-id="${c.id}">
+      <div class="concept-top">
+        <input class="field-input" type="text" value="${escAttr(c.name)}" placeholder="Concept name..." data-field="concept.name" data-concept-id="${c.id}" data-project="${p.id}" aria-label="Concept name">
+        <button class="concept-status-btn" data-action="toggle-concept-status" data-concept-id="${c.id}" data-status="${c.status}" aria-label="Status: ${CONCEPT_STATUS_LABELS[c.status]}">${CONCEPT_STATUS_LABELS[c.status]}</button>
+        <button class="btn btn-sm btn-danger" data-action="delete-concept" data-concept-id="${c.id}" aria-label="Delete concept">&times;</button>
+      </div>
+      <div class="concept-detail">
+        <label class="concept-detail-label" for="concept-expl-${c.id}">My explanation</label>
+        <textarea class="field-textarea" id="concept-expl-${c.id}" data-field="concept.myExplanation" data-concept-id="${c.id}" data-project="${p.id}" placeholder="In your own words..." style="font-size:0.8125rem;">${escHtml(c.myExplanation || '')}</textarea>
+      </div>
+      <div class="concept-detail" style="margin-top:0.25rem;">
+        <label class="concept-detail-label" for="concept-met-${c.id}">Where I first met it</label>
+        <input class="field-input" type="text" id="concept-met-${c.id}" value="${escAttr(c.firstMet)}" data-field="concept.firstMet" data-concept-id="${c.id}" data-project="${p.id}" placeholder="e.g. v3 \u2014 when I added the store page" style="font-size:0.8125rem;" aria-label="Where first encountered">
+      </div>
+    </div>`
+  ).join('');
+
+  const filterBtns = [
+    { val: 'all', label: 'All' },
+    { val: 'confident', label: '\u2705 I get this' },
+    { val: 'partial', label: '\uD83D\uDFE1 Kinda' },
+    { val: 'seen', label: '\u2B1C Seen it' }
+  ].map(f =>
+    `<button class="filter-btn" data-action="filter-concepts" data-filter="${f.val}" aria-pressed="${conceptFilter === f.val}">${f.label}</button>`
+  ).join('');
+
+  return `<div class="section">
+    <details open>
+      <summary>Concepts I've Met (${p.concepts.length})</summary>
+      <div class="concepts-content">
+        <div class="concept-filters">${filterBtns}</div>
+        ${items}
+        <button class="btn" data-action="add-concept" style="margin-top:0.5rem;">+ Add concept</button>
+      </div>
+    </details>
+  </div>`;
+}
+
+/* ── Step Backs ── */
+function renderStepBacks(p) {
+  const entries = p.stepBacks.slice().reverse().map((sb, idx) => {
+    const fields = STEPBACK_FIELDS.map(f =>
+      `<div class="stepback-field">
+        <label class="stepback-q" for="sb-${sb.id}-${f.key}">${f.label}</label>
+        <textarea class="field-textarea" id="sb-${sb.id}-${f.key}" data-field="stepback.${f.key}" data-stepback-id="${sb.id}" data-project="${p.id}" placeholder="${escAttr(f.placeholder)}">${escHtml(sb[f.key] || '')}</textarea>
+      </div>`
+    ).join('');
+
+    if (idx > 0) {
+      return `<details class="stepback-entry">
+        <summary style="padding:0;display:block;">
+          <div class="stepback-date">${fmtDate(sb.date)} \u2014 click to expand</div>
+        </summary>
+        <div class="stepback-fields">${fields}</div>
+      </details>`;
+    }
+
+    return `<div class="stepback-entry">
+      <div class="stepback-date">${fmtDate(sb.date)}</div>
+      <div class="stepback-fields">${fields}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="section">
+    <details open>
+      <summary>Step Back &mdash; The Pause (${p.stepBacks.length})</summary>
+      <div style="padding:0 1rem 0.5rem;">
+        <button class="btn btn-accent" data-action="add-stepback">+ Step Back</button>
+      </div>
+      <div class="stepback-content">${entries}</div>
+    </details>
+  </div>`;
+}
+
+/* ── Export ── */
+function renderExport() {
+  return `<div class="section">
+    <details>
+      <summary>Export</summary>
+      <div class="export-content">
+        <div class="export-group">
+          <div class="export-group-title">Copy context for AI</div>
+          <div class="export-btns">
+            <button class="btn btn-sm" data-action="export" data-type="full">Full context</button>
+            <button class="btn btn-sm" data-action="export" data-type="spec">Spec only</button>
+            <button class="btn btn-sm" data-action="export" data-type="latest">Latest iteration + spec</button>
+            <button class="btn btn-sm" data-action="export" data-type="stuck">Stuck report</button>
+          </div>
+        </div>
+        <div class="export-group">
+          <div class="export-group-title">Share with teacher</div>
+          <div class="export-btns">
+            <button class="btn btn-sm" data-action="export" data-type="teacher-clipboard">Copy summary</button>
+            <button class="btn btn-sm" data-action="export" data-type="teacher-txt">Download .txt</button>
+            <button class="btn btn-sm" data-action="export" data-type="teacher-json">Download .json</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>`;
+}
+
+/* ── Delete Project ── */
+function renderDeleteProject() {
+  return `<div class="delete-project-area">
+    <button class="btn btn-sm btn-danger" data-action="delete-project">Delete this project</button>
+  </div>`;
+}
+
+/* ── Export Formatters ── */
+function exportFull(p) {
+  let out = `=== MY APP: ${p.name} ===\n`;
+  if (p.description) out += `${p.description}\n`;
+  out += `Status: ${STATUS_LABELS[p.status]}\n`;
+  out += `Started: ${fmtDate(p.createdAt)}\n\n`;
+
+  out += `=== THE SPEC ===\n`;
+  SPEC_FIELDS.forEach(f => {
+    if (p.spec.current[f.key]) out += `${f.label} ${p.spec.current[f.key]}\n`;
+  });
+  out += '\n';
+
+  if (p.iterations.length) {
+    const latest = p.iterations[p.iterations.length - 1];
+    out += `=== LATEST VERSION (v${latest.version}, ${fmtDate(latest.date)}) ===\n`;
+    ITER_FIELDS.forEach(f => {
+      if (latest[f.key]) out += `${f.label}: ${latest[f.key]}\n`;
+    });
+    out += '\n';
+
+    if (p.iterations.length > 1) {
+      out += `=== PREVIOUS ITERATIONS ===\n`;
+      p.iterations.slice(0, -1).reverse().forEach(iter => {
+        out += `--- v${iter.version} (${fmtDate(iter.date)}) ---\n`;
+        ITER_FIELDS.forEach(f => { if (iter[f.key]) out += `${f.label}: ${iter[f.key]}\n`; });
+        out += '\n';
+      });
+    }
+  }
+
+  if (p.concepts.length) {
+    out += `=== CONCEPTS I KNOW ===\n`;
+    p.concepts.forEach(c => {
+      out += `${c.name} (${CONCEPT_STATUS_LABELS[c.status]})`;
+      if (c.myExplanation) out += ` \u2014 ${c.myExplanation}`;
+      out += '\n';
+    });
+    out += '\n';
+  }
+
+  if (p.stepBacks.length) {
+    const latest = p.stepBacks[p.stepBacks.length - 1];
+    out += `=== WHAT I'M THINKING ABOUT ===\n`;
+    STEPBACK_FIELDS.forEach(f => {
+      if (latest[f.key]) out += `${f.label} ${latest[f.key]}\n`;
+    });
+  }
+
+  return out.trim();
+}
+
+function exportSpec(p) {
+  let out = `=== MY APP: ${p.name} ===\n`;
+  if (p.description) out += `${p.description}\n\n`;
+  out += `=== THE SPEC ===\n`;
+  SPEC_FIELDS.forEach(f => {
+    if (p.spec.current[f.key]) out += `${f.label} ${p.spec.current[f.key]}\n`;
+  });
+  return out.trim();
+}
+
+function exportLatest(p) {
+  let out = exportSpec(p) + '\n\n';
+  if (p.iterations.length) {
+    const latest = p.iterations[p.iterations.length - 1];
+    out += `=== LATEST VERSION (v${latest.version}, ${fmtDate(latest.date)}) ===\n`;
+    ITER_FIELDS.forEach(f => {
+      if (latest[f.key]) out += `${f.label}: ${latest[f.key]}\n`;
+    });
+  }
+  return out.trim();
+}
+
+function exportStuck(p) {
+  let out = exportSpec(p) + '\n\n';
+  if (p.stepBacks.length) {
+    const latest = p.stepBacks[p.stepBacks.length - 1];
+    if (latest.avoidingThinkingAbout) {
+      out += `=== WHAT I'M AVOIDING ===\n${latest.avoidingThinkingAbout}\n\n`;
+    }
+  }
+  const surprises = p.iterations.slice(-3).reverse()
+    .filter(i => i.whatSurprised)
+    .map(i => `v${i.version}: ${i.whatSurprised}`);
+  if (surprises.length) {
+    out += `=== RECENT SURPRISES ===\n${surprises.join('\n')}\n`;
+  }
+  return out.trim();
+}
+
+function exportTeacher(p) {
+  let out = `=== STUDENT NOTEBOOK: ${p.name} ===\n`;
+  out += `Status: ${STATUS_LABELS[p.status]}\n`;
+  out += `Started: ${fmtDate(p.createdAt)}\n`;
+  out += `Iterations: ${p.iterations.length}\n`;
+
+  const byStatus = { confident: 0, partial: 0, seen: 0 };
+  p.concepts.forEach(c => byStatus[c.status]++);
+  out += `Concepts: ${p.concepts.length} total (${byStatus.confident} confident, ${byStatus.partial} partial, ${byStatus.seen} seen)\n\n`;
+
+  out += exportFull(p);
+  return out.trim();
+}
+
+/* ── Clipboard + Download ── */
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied to clipboard!');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Copied to clipboard!'); }
+    catch { toast('Could not copy \u2014 try selecting the text manually'); }
+    document.body.removeChild(ta);
+  }
+}
+
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Downloaded ' + filename);
+}
+
+/* ── Event Handling ── */
+
+// Click delegation
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const p = Store.active();
+
+  switch (action) {
+    case 'new-project': {
+      Store.createProject('New Project');
+      render();
+      setTimeout(() => {
+        const nameEl = document.querySelector('.field-input-name');
+        if (nameEl) { nameEl.focus(); nameEl.select(); }
+      }, 50);
+      break;
+    }
+
+    case 'switch-project': {
+      Store.switchTo(btn.dataset.id);
+      conceptFilter = 'all';
+      showStepBackPrompt = false;
+      render();
+      break;
+    }
+
+    case 'toggle-status': {
+      if (!p) break;
+      const idx = STATUS_CYCLE.indexOf(p.status);
+      p.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+      Store.save();
+      render();
+      break;
+    }
+
+    case 'save-spec-version': {
+      if (!p) break;
+      const hasContent = SPEC_FIELDS.some(f => p.spec.current[f.key]);
+      if (!hasContent) { toast('Write something in the spec first'); break; }
+      p.spec.history.push({ timestamp: now(), snapshot: { ...p.spec.current } });
+      if (p.spec.history.length > MAX_SPEC_HISTORY) p.spec.history.shift();
+      Store.save();
+      render();
+      toast('Spec version saved');
+      break;
+    }
+
+    case 'add-iteration': {
+      if (!p) break;
+      // Auto-snapshot spec
+      const hasSpec = SPEC_FIELDS.some(f => p.spec.current[f.key]);
+      if (hasSpec) {
+        const lastSnap = p.spec.history[p.spec.history.length - 1];
+        const currentJson = JSON.stringify(p.spec.current);
+        if (!lastSnap || JSON.stringify(lastSnap.snapshot) !== currentJson) {
+          p.spec.history.push({ timestamp: now(), snapshot: { ...p.spec.current } });
+          if (p.spec.history.length > MAX_SPEC_HISTORY) p.spec.history.shift();
+        }
+      }
+      const version = p.iterations.length > 0
+        ? Math.max(...p.iterations.map(i => i.version)) + 1
+        : 1;
+      const iter = { id: genId(), version, date: now(), whatChanged: '', why: '', whatLearned: '', whatSurprised: '' };
+      p.iterations.push(iter);
+      Store.save();
+      showStepBackPrompt = true;
+      render();
+      setTimeout(() => {
+        const field = document.getElementById(`iter-${iter.id}-whatChanged`);
+        if (field) field.focus();
+      }, 50);
+      break;
+    }
+
+    case 'delete-iteration': {
+      if (!p) break;
+      const iterId = btn.dataset.iterId;
+      const iterIdx = p.iterations.findIndex(i => i.id === iterId);
+      if (iterIdx === -1) break;
+      const deleted = p.iterations.splice(iterIdx, 1)[0];
+      Store.save();
+      pushUndo('Iteration deleted', () => { p.iterations.splice(iterIdx, 0, deleted); });
+      render();
+      break;
+    }
+
+    case 'add-concept': {
+      if (!p) break;
+      const concept = { id: genId(), name: '', status: 'seen', myExplanation: '', firstMet: '', addedAt: now() };
+      p.concepts.push(concept);
+      Store.save();
+      render();
+      setTimeout(() => {
+        const nameEl = document.querySelector(`[data-concept-id="${concept.id}"][data-field="concept.name"]`);
+        if (nameEl) nameEl.focus();
+      }, 50);
+      break;
+    }
+
+    case 'toggle-concept-status': {
+      if (!p) break;
+      const cId = btn.dataset.conceptId;
+      const concept = p.concepts.find(c => c.id === cId);
+      if (!concept) break;
+      const cIdx = CONCEPT_STATUS_CYCLE.indexOf(concept.status);
+      concept.status = CONCEPT_STATUS_CYCLE[(cIdx + 1) % CONCEPT_STATUS_CYCLE.length];
+      Store.save();
+      render();
+      break;
+    }
+
+    case 'delete-concept': {
+      if (!p) break;
+      const dcId = btn.dataset.conceptId;
+      const dcIdx = p.concepts.findIndex(c => c.id === dcId);
+      if (dcIdx === -1) break;
+      const deletedC = p.concepts.splice(dcIdx, 1)[0];
+      Store.save();
+      pushUndo('Concept deleted', () => { p.concepts.splice(dcIdx, 0, deletedC); });
+      render();
+      break;
+    }
+
+    case 'filter-concepts': {
+      conceptFilter = btn.dataset.filter;
+      render();
+      break;
+    }
+
+    case 'add-stepback': {
+      if (!p) break;
+      showStepBackPrompt = false;
+      const sb = { id: genId(), date: now(), becomingWhatIImagined: '', oneThingBetter: '', avoidingThinkingAbout: '' };
+      p.stepBacks.push(sb);
+      Store.save();
+      render();
+      setTimeout(() => {
+        const field = document.getElementById(`sb-${sb.id}-becomingWhatIImagined`);
+        if (field) field.focus();
+      }, 50);
+      break;
+    }
+
+    case 'dismiss-stepback-prompt': {
+      showStepBackPrompt = false;
+      render();
+      break;
+    }
+
+    case 'undo': {
+      doUndo();
+      break;
+    }
+
+    case 'scroll-top': {
+      e.preventDefault();
+      const launchpad = document.getElementById('launchpad');
+      if (launchpad) launchpad.scrollIntoView({ behavior: 'smooth' });
+      break;
+    }
+
+    /* ── Link Actions ── */
+    case 'add-link': {
+      if (!p || p.links.length >= MAX_LINKS) break;
+      const link = { id: genId(), label: '', url: '' };
+      p.links.push(link);
+      Store.save();
+      render();
+      setTimeout(() => {
+        const el = document.querySelector(`[data-link-id="${link.id}"][data-field="link.label"]`);
+        if (el) el.focus();
+      }, 50);
+      break;
+    }
+
+    case 'delete-link': {
+      if (!p) break;
+      const dlId = btn.dataset.linkId;
+      const dlIdx = p.links.findIndex(l => l.id === dlId);
+      if (dlIdx === -1) break;
+      const deletedL = p.links.splice(dlIdx, 1)[0];
+      Store.save();
+      pushUndo('Link removed', () => { p.links.splice(dlIdx, 0, deletedL); });
+      render();
+      break;
+    }
+
+    case 'move-link-up': {
+      if (!p) break;
+      const muId = btn.dataset.linkId;
+      const muIdx = p.links.findIndex(l => l.id === muId);
+      if (muIdx <= 0) break;
+      [p.links[muIdx - 1], p.links[muIdx]] = [p.links[muIdx], p.links[muIdx - 1]];
+      Store.save();
+      render();
+      break;
+    }
+
+    case 'move-link-down': {
+      if (!p) break;
+      const mdId = btn.dataset.linkId;
+      const mdIdx = p.links.findIndex(l => l.id === mdId);
+      if (mdIdx === -1 || mdIdx >= p.links.length - 1) break;
+      [p.links[mdIdx], p.links[mdIdx + 1]] = [p.links[mdIdx + 1], p.links[mdIdx]];
+      Store.save();
+      render();
+      break;
+    }
+
+    case 'delete-project': {
+      if (!p) break;
+      const confirmed = confirm(`Delete "${p.name}"? This cannot be undone.`);
+      if (!confirmed) break;
+      const pIdx = Store.data.projects.findIndex(pr => pr.id === p.id);
+      if (pIdx === -1) break;
+      Store.data.projects.splice(pIdx, 1);
+      // Switch to next available project or null
+      if (Store.data.projects.length > 0) {
+        Store.data.activeProjectId = Store.data.projects[Math.min(pIdx, Store.data.projects.length - 1)].id;
+      } else {
+        Store.data.activeProjectId = null;
+      }
+      Store.save();
+      render();
+      toast('Project deleted');
+      break;
+    }
+
+    case 'export': {
+      if (!p) break;
+      const type = btn.dataset.type;
+      const safeName = p.name.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+      switch (type) {
+        case 'full': copyToClipboard(exportFull(p)); break;
+        case 'spec': copyToClipboard(exportSpec(p)); break;
+        case 'latest': copyToClipboard(exportLatest(p)); break;
+        case 'stuck': copyToClipboard(exportStuck(p)); break;
+        case 'teacher-clipboard': copyToClipboard(exportTeacher(p)); break;
+        case 'teacher-txt': downloadFile(`${safeName}_notebook.txt`, exportTeacher(p), 'text/plain'); break;
+        case 'teacher-json': downloadFile(`${safeName}_notebook.json`, JSON.stringify(p, null, 2), 'application/json'); break;
+      }
+      break;
+    }
+  }
+});
+
+// Auto-save on blur/change for form controls
+document.addEventListener('focusout', e => {
+  const el = e.target;
+  if (!el.matches('.field-input, .field-textarea')) return;
+  saveFieldValue(el);
+});
+
+// Also save on input for textareas (debounced for responsiveness)
+let saveDebounce = null;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el.matches('.field-textarea')) return;
+  clearTimeout(saveDebounce);
+  saveDebounce = setTimeout(() => saveFieldValue(el), 500);
+});
+
+function saveFieldValue(el) {
+  const field = el.dataset.field;
+  if (!field) return;
+
+  const projectId = el.dataset.project;
+  const p = projectId ? Store.data.projects.find(pr => pr.id === projectId) : Store.active();
+  if (!p) return;
+
+  const value = el.value.trim();
+
+  if (field === 'name') {
+    if (value && value !== p.name) { p.name = value; Store.save(); renderTabs(); }
+  } else if (field === 'description') {
+    if (value !== p.description) { p.description = value; Store.save(); }
+  } else if (field.startsWith('spec.')) {
+    const specKey = field.split('.')[1];
+    if (value !== (p.spec.current[specKey] || '')) { p.spec.current[specKey] = value; Store.save(); }
+  } else if (field.startsWith('iteration.')) {
+    const iterKey = field.split('.')[1];
+    const iterId = el.dataset.iterId;
+    const iter = p.iterations.find(i => i.id === iterId);
+    if (iter && value !== (iter[iterKey] || '')) { iter[iterKey] = value; Store.save(); }
+  } else if (field.startsWith('concept.')) {
+    const cKey = field.split('.')[1];
+    const cId = el.dataset.conceptId;
+    const concept = p.concepts.find(c => c.id === cId);
+    if (concept && value !== (concept[cKey] || '')) { concept[cKey] = value; Store.save(); }
+  } else if (field.startsWith('stepback.')) {
+    const sbKey = field.split('.')[1];
+    const sbId = el.dataset.stepbackId;
+    const sb = p.stepBacks.find(s => s.id === sbId);
+    if (sb && value !== (sb[sbKey] || '')) { sb[sbKey] = value; Store.save(); }
+  } else if (field.startsWith('link.')) {
+    const linkKey = field.split('.')[1];
+    const linkId = el.dataset.linkId;
+    const link = p.links.find(l => l.id === linkId);
+    if (link) {
+      const newVal = el.value; // Don't trim URLs
+      if (linkKey === 'label') {
+        if (newVal.trim() !== (link.label || '')) { link.label = newVal.trim(); Store.save(); }
+      } else if (linkKey === 'url') {
+        if (newVal.trim() !== (link.url || '')) {
+          link.url = newVal.trim();
+          Store.save();
+          // Update the open-link button next to this field
+          const row = el.closest('.link-row');
+          if (row) {
+            const openBtn = row.querySelector('.link-open');
+            if (openBtn) {
+              const hasUrl = link.url && link.url.trim();
+              if (hasUrl) {
+                openBtn.href = link.url;
+                openBtn.setAttribute('target', '_blank');
+                openBtn.setAttribute('rel', 'noopener');
+                openBtn.classList.remove('link-open-disabled');
+              } else {
+                openBtn.removeAttribute('href');
+                openBtn.removeAttribute('target');
+                openBtn.removeAttribute('rel');
+                openBtn.classList.add('link-open-disabled');
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Enter key in single-line fields → blur
+document.addEventListener('keydown', e => {
+  if (e.target.matches('.field-input') && e.key === 'Enter') {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+
+// Multi-tab sync
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) {
+    Store.load();
+    render();
+  }
+});
+
+// localStorage availability check
+function checkStorage() {
+  try {
+    localStorage.setItem('_test', '1');
+    localStorage.removeItem('_test');
+  } catch {
+    const warning = $('storageWarning');
+    warning.textContent = 'localStorage is unavailable. Your data will not be saved between sessions.';
+    warning.style.display = 'block';
+  }
+}
+
+/* ── Init ── */
+checkStorage();
+Store.load();
+render();
+</script>
+</body>
+</html>
